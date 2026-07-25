@@ -367,6 +367,22 @@ Medimos el código del incremento con radon, una herramienta de análisis estát
 
 El contraste más claro está en la complejidad ciclomática. El bloque más complejo del código nuevo es `list_articles`, con 5, mientras que `reqparse_args` de `common.py`, el parseo manual de atributos por rol que los esquemas Pydantic reemplazan, tiene complejidad 18, la más alta del módulo legado. La pieza que motivó la modernización es la más compleja del sistema y su reemplazo declarativo es de los más simples (complejidad 1). Estos números objetivos respaldan la afirmación de viabilidad: el incremento no solo iguala funcionalmente al legado, sino que baja de forma medible la complejidad del código que sustituye.
 
+### 5.1.1 Evidencia objetiva de mantenibilidad del código nuevo
+
+Como complemento inmediato a la corrida de CodeScene (que el equipo ejecuta sobre el repositorio con historial de Git), medimos el código del incremento con radon, una herramienta de análisis estático que reporta el índice de mantenibilidad (MI, de 0 a 100, mayor es mejor) y la complejidad ciclomática (CC, menor es mejor). Los valores son reproducibles con `python -m radon mi -s` y `python -m radon cc -s -a` sobre los archivos, y la evidencia completa está en `resultados/metricas-mantenibilidad-codigo-nuevo.txt`.
+
+| Archivo | Índice de mantenibilidad |
+| :--- | :--- |
+| `api_v3/feeds.py` (R1) | 100,0 |
+| `asgi.py` (fachada) | 100,0 |
+| `api_v3/deps.py` (autenticación) | 82,0 |
+| `api_v3/articles.py` (R2) | 79,5 |
+| `api_v3/schemas.py` (contratos) | 66,7 |
+| `common.py` (legado que se reemplaza) | 53,8 |
+| `feed.py` (legado) | 61,8 |
+
+El contraste más claro está en la complejidad ciclomática. El bloque más complejo del código nuevo es `list_articles`, con 5, mientras que `reqparse_args` de `common.py`, el parseo manual de atributos por rol que los esquemas Pydantic reemplazan, tiene complejidad 18, la más alta del módulo legado. La pieza que motivó la modernización es la más compleja del sistema y su reemplazo declarativo es de los más simples (complejidad 1). Estos números objetivos respaldan la afirmación de viabilidad: el incremento no solo iguala funcionalmente al legado, sino que baja de forma medible la complejidad del código que sustituye. radon es un proxy estático local y no reemplaza a CodeScene; lo complementa con evidencia inmediata y reproducible.
+
 ### 5.2 Esfuerzo real
 
 El experimento completo tomó cerca de 2 horas de trabajo dirigido, con apoyo de IAG en las tareas mecánicas.
