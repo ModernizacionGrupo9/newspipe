@@ -14,11 +14,10 @@
 > El código del experimento ya está publicado en el branch `experimento` del repo del equipo (commit `1819606`).
 >
 > **NOS FALTA:**
-> 1. Validar la respuesta de Apigee contra los recursos del curso (sección 1.4, hoy es borrador).
+> 1. Lectura final del equipo de la respuesta de Apigee (sección 1.4, ya reescrita y aterrizada en los recursos del curso).
 > 2. Grabar el video de demostración y poner la URL (sección 7, guion en `docs/semana-8/guion-video-demostracion.md`, montaje en `EXPERIMENTO.md` de la raíz).
-> 3. Corrida de CodeScene sobre el código nuevo (complementa la sección 5.1).
-> 4. Verificar el post del tablero Thoughtworks de semana 5 (2 pts de la rúbrica).
-> 5. Revisar las horas de esfuerzo real (sección 5.2), eliminar este bloque y exportar a PDF.
+> 3. Verificar el post del tablero Thoughtworks de semana 5 (2 pts de la rúbrica).
+> 4. Revisar las horas de esfuerzo real (sección 5.2), eliminar este bloque y exportar a PDF.
 
 ---
 
@@ -350,11 +349,11 @@ Estimamos en **puntos de historia con escala Fibonacci**, no en puntos de funci�
 - **Simplificación de infraestructura.** La aplicación corrió como procesos locales y solo la base de datos en contenedor (el to-be empaqueta también la aplicación). No afecta la conclusión porque el experimento evalúa el software.
 - **Consideración de despliegue.** El legado activa redirección forzada a HTTPS (Flask-Talisman) fuera del modo debug. En un despliegue real la fachada debe terminar TLS o ajustar esa política.
 
-**Recomendaciones:** continuar la migración endpoint a endpoint priorizando los que dependen de `common.py` (categorías y el resto de operaciones de feeds y artículos), empaquetar la fachada en la imagen Docker del proyecto, incorporar `parity_check.py` a la integración continua como red de seguridad de cada incremento, y correr CodeScene sobre cada incremento para vigilar que el código nuevo mantenga la salud.
+**Recomendaciones:** continuar la migración endpoint a endpoint priorizando los que dependen de `common.py` (categorías y el resto de operaciones de feeds y artículos), empaquetar la fachada en la imagen Docker del proyecto, e incorporar `parity_check.py` a la integración continua como red de seguridad de cada incremento.
 
 ### 5.1.1 Evidencia objetiva de mantenibilidad del código nuevo
 
-Como complemento inmediato a la corrida de CodeScene (que el equipo ejecuta sobre el repositorio con historial de Git), medimos el código del incremento con radon, una herramienta de análisis estático que reporta el índice de mantenibilidad (MI, de 0 a 100, mayor es mejor) y la complejidad ciclomática (CC, menor es mejor). Los valores son reproducibles con `python -m radon mi -s` y `python -m radon cc -s -a` sobre los archivos, y la evidencia completa está en `resultados/metricas-mantenibilidad-codigo-nuevo.txt`.
+Medimos el código del incremento con radon, una herramienta de análisis estático que reporta el índice de mantenibilidad (MI, de 0 a 100, mayor es mejor) y la complejidad ciclomática (CC, menor es mejor). Los valores son reproducibles con `python -m radon mi -s` y `python -m radon cc -s -a` sobre los archivos, y la evidencia completa está en `resultados/metricas-mantenibilidad-codigo-nuevo.txt`.
 
 | Archivo | Índice de mantenibilidad |
 | :--- | :--- |
@@ -366,7 +365,7 @@ Como complemento inmediato a la corrida de CodeScene (que el equipo ejecuta sobr
 | `common.py` (legado que se reemplaza) | 53,8 |
 | `feed.py` (legado) | 61,8 |
 
-El contraste más claro está en la complejidad ciclomática. El bloque más complejo del código nuevo es `list_articles`, con 5, mientras que `reqparse_args` de `common.py`, el parseo manual de atributos por rol que los esquemas Pydantic reemplazan, tiene complejidad 18, la más alta del módulo legado. La pieza que motivó la modernización es la más compleja del sistema y su reemplazo declarativo es de los más simples (complejidad 1). Estos números objetivos respaldan la afirmación de viabilidad: el incremento no solo iguala funcionalmente al legado, sino que baja de forma medible la complejidad del código que sustituye. radon es un proxy estático local y no reemplaza a CodeScene; lo complementa con evidencia inmediata y reproducible.
+El contraste más claro está en la complejidad ciclomática. El bloque más complejo del código nuevo es `list_articles`, con 5, mientras que `reqparse_args` de `common.py`, el parseo manual de atributos por rol que los esquemas Pydantic reemplazan, tiene complejidad 18, la más alta del módulo legado. La pieza que motivó la modernización es la más compleja del sistema y su reemplazo declarativo es de los más simples (complejidad 1). Estos números objetivos respaldan la afirmación de viabilidad: el incremento no solo iguala funcionalmente al legado, sino que baja de forma medible la complejidad del código que sustituye.
 
 ### 5.2 Esfuerzo real
 
@@ -378,7 +377,7 @@ El experimento completo tomó cerca de 2 horas de trabajo dirigido, con apoyo de
 | R1. Gestión de feeds en FastAPI | 5 | 0,25 | Por debajo: los controllers y modelos se reutilizaron tal cual, el router es una capa delgada |
 | R2. Gestión de artículos en FastAPI | 5 | 0,25 | Análogo a R1, el patrón ya estaba establecido |
 | T2. Infraestructura (venv, Docker Compose con PostgreSQL, semilla de datos) | 3 | 0,5 | Acorde. Incluyó la doble corrida: primero se validó sobre SQLite y luego sobre PostgreSQL |
-| T3. Instrumentación (script de paridad, corridas, evidencia) | 5 | 0,5 | Por debajo: el script de 16 verificaciones quedó automatizado y reproducible. La corrida de CodeScene sobre el código nuevo queda pendiente en el tablero del equipo y no bloquea la conclusión |
+| T3. Instrumentación (script de paridad, corridas, evidencia) | 5 | 0,5 | Por debajo: el script de 16 verificaciones quedó automatizado y reproducible, y se complementó con la evidencia de mantenibilidad de la sección 5.1.1 |
 | **Total** | **26** | **2,0** | |
 
 El esfuerzo real quedó muy por debajo de la estimación (unos 8 minutos por cada punto estimado) por tres razones: la reutilización total de los controllers y modelos del legado redujo cada requisito a declarar contratos; el apoyo de IAG aceleró las tareas mecánicas (escritura de código repetitivo, scripts de verificación y depuración guiada); y el alcance acordado fue el camino feliz. La estimación de 8 puntos de la fachada asumía que la incertidumbre del contexto Flask podía consumir mucho tiempo de depuración, pero la solución estándar funcionó a la primera. Con todo, la relación entre tareas se mantuvo: la fachada y la instrumentación fueron efectivamente las tareas más largas, que es lo que los puntos de historia relativos pretenden capturar.

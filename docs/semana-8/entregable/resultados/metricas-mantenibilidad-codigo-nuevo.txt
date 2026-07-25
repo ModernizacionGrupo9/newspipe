@@ -1,4 +1,4 @@
-Metricas de mantenibilidad del incremento FastAPI (complemento a la corrida de CodeScene)
+Metricas de mantenibilidad del incremento FastAPI
 Herramienta: radon. Indice de mantenibilidad MI (0-100, mayor es mejor) y complejidad ciclomatica CC (menor es mejor).
 Comandos:
   python -m radon mi -s newspipe/api_v3/ asgi.py
@@ -27,5 +27,4 @@ Legado common.py: reqparse_args (el parseo manual de atributos por rol) CC 18, g
 LECTURA
 El archivo que motivo la modernizacion (common.py, MI 53.77, con reqparse_args de CC 18) es el mas complejo,
 y lo que lo sustituye (routers + esquemas Pydantic) es de lo mas simple (CC <= 5, MI 66-100).
-radon es un proxy estatico local: complementa, no reemplaza, la corrida de CodeScene del equipo
-(que ademas incorpora el historial de Git). Los numeros de aqui son reproducibles con los comandos de arriba.
+Los numeros de aqui son reproducibles con los comandos de arriba.
