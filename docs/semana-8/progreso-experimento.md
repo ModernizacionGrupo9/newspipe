@@ -85,8 +85,7 @@ Las 16 verificaciones de `parity_check.py` pasaron sobre PostgreSQL (y antes, la
 
 | Pendiente | Detalle | Dónde |
 | :--- | :--- | :--- |
-| Respuesta Apigee | La sección 1.4 del entregable es un BORRADOR con conocimiento general de Apigee. Hay que validarla contra los recursos Apigee que dio el curso y ajustarla | `entregable-semana8.md` sección 1.4 |
-| Corrida de CodeScene | Correr CodeScene sobre el repo con el incremento `api_v3` y reportar la salud del código nuevo (instrumentación de mantenibilidad declarada). Daniel tiene el tablero | Complementa la sección 5.1 del entregable |
+| Respuesta Apigee | Sección 1.4 reescrita y aterrizada en los recursos del curso (artículo CCAI + Apigee y videos "Apigee overview 1 y 2"); solo queda una lectura final del equipo | `entregable-semana8.md` sección 1.4 |
 | Video de demostración | Mostrar R1 y R2 en ejecución en el legado (5000) y en la fachada (8000), con narración. **El guion escena por escena, con los comandos exactos y la narración sugerida, está en `docs/semana-8/guion-video-demostracion.md`** (10 escenas, 8 a 10 min). Montaje previo: `EXPERIMENTO.md` de la raíz del repo, pasos 0 a 4. Subir a YouTube oculto y poner la URL | `entregable-semana8.md` sección 7 |
 | Post tablero Thoughtworks | La rúbrica da 2 pts por el post del tablero colaborativo de semana 5. Verificar que exista | Tablero del curso |
 | Revisión final y PDF | Revisar horas de la sección 5.2 (hoy dice 2,0 h del trabajo dirigido), quitar el bloque de estado interno del entregable y exportar a PDF para Coursera | `entregable-semana8.md` |

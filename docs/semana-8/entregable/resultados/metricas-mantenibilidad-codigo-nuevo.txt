@@ -1,0 +1,30 @@
+Metricas de mantenibilidad del incremento FastAPI
+Herramienta: radon. Indice de mantenibilidad MI (0-100, mayor es mejor) y complejidad ciclomatica CC (menor es mejor).
+Comandos:
+  python -m radon mi -s newspipe/api_v3/ asgi.py
+  python -m radon mi -s newspipe/web/views/api/v2/common.py newspipe/web/views/api/v2/feed.py newspipe/web/views/api/v2/article.py
+  python -m radon cc -s -a newspipe/api_v3/ asgi.py newspipe/web/views/api/v2/common.py
+
+INDICE DE MANTENIBILIDAD (MI)
+Codigo nuevo (incremento FastAPI + fachada):
+  newspipe/api_v3/feeds.py       100.00
+  asgi.py                        100.00
+  newspipe/api_v3/__init__.py    100.00
+  newspipe/api_v3/deps.py         82.04
+  newspipe/api_v3/articles.py     79.48
+  newspipe/api_v3/schemas.py      66.66
+Legado que el incremento deja de necesitar:
+  newspipe/web/views/api/v2/common.py    53.77
+  newspipe/web/views/api/v2/feed.py      61.75
+  newspipe/web/views/api/v2/article.py   64.13
+
+COMPLEJIDAD CICLOMATICA (CC)
+Codigo nuevo: bloque mas complejo = list_articles (CC 5). Ningun bloque supera el grado A.
+  get_current_user 4, list_feeds 3, get_article 3, require_api_right 3, _controller 2, esquemas Pydantic 1.
+Legado common.py: reqparse_args (el parseo manual de atributos por rol) CC 18, grado C, el peor del modulo.
+  clase PyAggAbstractResource CC 11 (C). Su reemplazo declarativo (esquemas Pydantic) tiene CC 1.
+
+LECTURA
+El archivo que motivo la modernizacion (common.py, MI 53.77, con reqparse_args de CC 18) es el mas complejo,
+y lo que lo sustituye (routers + esquemas Pydantic) es de lo mas simple (CC <= 5, MI 66-100).
+Los numeros de aqui son reproducibles con los comandos de arriba.

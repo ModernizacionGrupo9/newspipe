@@ -14,11 +14,10 @@
 > El código del experimento ya está publicado en el branch `experimento` del repo del equipo (commit `1819606`).
 >
 > **NOS FALTA:**
-> 1. Validar la respuesta de Apigee contra los recursos del curso (sección 1.4, hoy es borrador).
+> 1. Lectura final del equipo de la respuesta de Apigee (sección 1.4, ya reescrita y aterrizada en los recursos del curso).
 > 2. Grabar el video de demostración y poner la URL (sección 7, guion en `docs/semana-8/guion-video-demostracion.md`, montaje en `EXPERIMENTO.md` de la raíz).
-> 3. Corrida de CodeScene sobre el código nuevo (complementa la sección 5.1).
-> 4. Verificar el post del tablero Thoughtworks de semana 5 (2 pts de la rúbrica).
-> 5. Revisar las horas de esfuerzo real (sección 5.2), eliminar este bloque y exportar a PDF.
+> 3. Verificar el post del tablero Thoughtworks de semana 5 (2 pts de la rúbrica).
+> 4. Revisar las horas de esfuerzo real (sección 5.2), eliminar este bloque y exportar a PDF.
 
 ---
 
@@ -61,16 +60,19 @@ Los patrones y tácticas escogidos están alineados con el atributo de calidad d
 
 ### 1.4 Prácticas de los recursos Apigee extrapolables a la arquitectura to-be
 
-<!-- [PENDIENTE] BORRADOR: redactado a partir de prácticas generales de Apigee (gestión de APIs de Google Cloud).
-     Hay que validarlo y ajustarlo contra los recursos Apigee específicos que dio el curso en esta semana. -->
+Los recursos de Apigee del curso, el artículo "Modernize call center operations with CCAI and Apigee API Management" y los dos videos "Apigee overview 1 y 2", presentan a Apigee como una plataforma de gestión de APIs que antepone un proxy entre los consumidores y los servicios backend, con políticas, productos, portal de desarrolladores y analítica. No adoptamos Apigee como producto, pero varias de sus prácticas se extrapolan a nuestra arquitectura to-be y las implementamos con las capacidades nativas de FastAPI. Todas se alinean con el atributo que motiva la modernización, la mantenibilidad.
 
-De las prácticas observadas en los recursos de Apigee extrapolaríamos a nuestra arquitectura to-be las siguientes:
+1. **El proxy de API como capa de mediación y punto único de entrada.** En el artículo, Apigee actúa como la capa de integración entre Dialogflow y los backends y abstrae la complejidad para exponer un solo servicio (prácticas 4 y 5); en los videos, el proxy de API desacopla la interfaz que ven los consumidores del servicio que la implementa. Lo extrapolamos con nuestra fachada FastAPI: es el punto único de entrada, bajo el mismo prefijo `/api/v2.0`, que decide si la petición la atiende el código migrado o el Flask legado. Por qué: esa indirección es la que permite migrar de Flask a FastAPI sin que los consumidores se enteren, que es la condición del patrón Strangler Fig.
 
-1. **El proxy de API como capa de mediación entre consumidores y backend.** Apigee separa la interfaz que ven los consumidores (proxy endpoint) de la implementación que la atiende (target endpoint). Es exactamente el rol de nuestra fachada FastAPI: los consumidores ven un único contrato estable mientras que por detrás la implementación cambia de Flask a FastAPI endpoint a endpoint. Esta separación es la que hace posible la migración sin interrumpir a los consumidores.
+2. **Políticas transversales en la capa de entrada en lugar de codificarlas en cada backend.** El artículo recomienda usar las políticas de Apigee para imponer autenticación y proteger las APIs (práctica 6, con políticas como OAuthV2 y JSONThreatProtection); los videos las presentan como configuraciones reutilizables del proxy. Lo extrapolamos con la inyección de dependencias de FastAPI: la autenticación se declara una sola vez como dependencia y se reutiliza en todos los endpoints migrados. Por qué: elimina los decoradores de autenticación repetidos que hoy viven en `common.py`, una de las fuentes de complejidad que la cartografía marcó, y deja un único lugar donde evolucionar esas reglas.
 
-2. **Diseño de la API a partir de una especificación OpenAPI.** Apigee promueve el enfoque de contrato primero, donde la especificación OpenAPI es el artefacto central para diseñar, documentar y validar la API. En nuestra arquitectura el contrato OpenAPI se genera desde los esquemas Pydantic y ataca directamente la mantenibilidad degradada: formaliza el conocimiento que hoy vive solo en la cabeza del dueño del código.
+3. **Publicar, documentar y reutilizar las APIs mediante productos y portal de desarrolladores.** El artículo insiste en publicar las APIs con productos y portales y en reutilizarlas y documentarlas (prácticas 5 y 9); los videos presentan los API products y el developer portal como piezas centrales de Apigee. En el to-be el equivalente inmediato es el contrato OpenAPI y la interfaz Swagger UI (`/docs`) que FastAPI genera automáticamente. Por qué: formaliza y documenta el contrato de forma autoservicio y reduce la dependencia del conocimiento de una sola persona, es decir el bus factor y el conocimiento huérfano que la cartografía identificó como el problema de mantenibilidad.
 
-3. **Centralización de políticas transversales en la capa de entrada.** En Apigee la seguridad, las cuotas y la transformación de mensajes se declaran como políticas en el proxy, no se programan en cada backend. Nosotros extrapolamos esa idea con la inyección de dependencias de FastAPI: la autenticación se declara una sola vez como dependencia y se aplica a todos los endpoints migrados, en lugar de repetir decoradores artesanales en cada recurso como hace el legado.
+4. **Analítica de API en la capa de entrada.** El artículo destaca que todas las peticiones que pasan por Apigee quedan registradas para dashboards y reportes personalizados (práctica 8). Lo extrapolamos señalando que la fachada FastAPI es el punto natural para instrumentar métricas por endpoint (latencia, tasa de error, volumen) en los incrementos siguientes. Por qué: da observabilidad para vigilar el comportamiento de cada endpoint a medida que se migra, sin instrumentar cada backend por separado.
+
+5. **Reutilizar la misma API para múltiples canales.** El artículo muestra que las mismas APIs sirven al call center y a chatbots web y móviles (práctica 3). Lo extrapolamos como beneficio de tener un contrato de API desacoplado: una interfaz web, una app móvil o un tercero pueden consumir los endpoints migrados sin duplicar lógica. Por qué: ataca directamente uno de los problemas de la Entrega 1, el acoplamiento entre vista y plantilla del legado, que hoy dificulta exponer la funcionalidad fuera del render en servidor.
+
+La práctica de seguridad avanzada del artículo (protección contra abuso de bots y puntajes de seguridad, práctica 7) queda fuera del alcance del experimento, pero marca el camino de endurecimiento de la fachada en un despliegue real.
 
 ## 2. Pre-experimento
 
@@ -347,7 +349,23 @@ Estimamos en **puntos de historia con escala Fibonacci**, no en puntos de funci�
 - **Simplificación de infraestructura.** La aplicación corrió como procesos locales y solo la base de datos en contenedor (el to-be empaqueta también la aplicación). No afecta la conclusión porque el experimento evalúa el software.
 - **Consideración de despliegue.** El legado activa redirección forzada a HTTPS (Flask-Talisman) fuera del modo debug. En un despliegue real la fachada debe terminar TLS o ajustar esa política.
 
-**Recomendaciones:** continuar la migración endpoint a endpoint priorizando los que dependen de `common.py` (categorías y el resto de operaciones de feeds y artículos), empaquetar la fachada en la imagen Docker del proyecto, incorporar `parity_check.py` a la integración continua como red de seguridad de cada incremento, y correr CodeScene sobre cada incremento para vigilar que el código nuevo mantenga la salud.
+**Recomendaciones:** continuar la migración endpoint a endpoint priorizando los que dependen de `common.py` (categorías y el resto de operaciones de feeds y artículos), empaquetar la fachada en la imagen Docker del proyecto, e incorporar `parity_check.py` a la integración continua como red de seguridad de cada incremento.
+
+### 5.1.1 Evidencia objetiva de mantenibilidad del código nuevo
+
+Medimos el código del incremento con radon, una herramienta de análisis estático que reporta el índice de mantenibilidad (MI, de 0 a 100, mayor es mejor) y la complejidad ciclomática (CC, menor es mejor). Los valores son reproducibles con `python -m radon mi -s` y `python -m radon cc -s -a` sobre los archivos, y la evidencia completa está en `resultados/metricas-mantenibilidad-codigo-nuevo.txt`.
+
+| Archivo | Índice de mantenibilidad |
+| :--- | :--- |
+| `api_v3/feeds.py` (R1) | 100,0 |
+| `asgi.py` (fachada) | 100,0 |
+| `api_v3/deps.py` (autenticación) | 82,0 |
+| `api_v3/articles.py` (R2) | 79,5 |
+| `api_v3/schemas.py` (contratos) | 66,7 |
+| `common.py` (legado que se reemplaza) | 53,8 |
+| `feed.py` (legado) | 61,8 |
+
+El contraste más claro está en la complejidad ciclomática. El bloque más complejo del código nuevo es `list_articles`, con 5, mientras que `reqparse_args` de `common.py`, el parseo manual de atributos por rol que los esquemas Pydantic reemplazan, tiene complejidad 18, la más alta del módulo legado. La pieza que motivó la modernización es la más compleja del sistema y su reemplazo declarativo es de los más simples (complejidad 1). Estos números objetivos respaldan la afirmación de viabilidad: el incremento no solo iguala funcionalmente al legado, sino que baja de forma medible la complejidad del código que sustituye.
 
 ### 5.2 Esfuerzo real
 
@@ -359,7 +377,7 @@ El experimento completo tomó cerca de 2 horas de trabajo dirigido, con apoyo de
 | R1. Gestión de feeds en FastAPI | 5 | 0,25 | Por debajo: los controllers y modelos se reutilizaron tal cual, el router es una capa delgada |
 | R2. Gestión de artículos en FastAPI | 5 | 0,25 | Análogo a R1, el patrón ya estaba establecido |
 | T2. Infraestructura (venv, Docker Compose con PostgreSQL, semilla de datos) | 3 | 0,5 | Acorde. Incluyó la doble corrida: primero se validó sobre SQLite y luego sobre PostgreSQL |
-| T3. Instrumentación (script de paridad, corridas, evidencia) | 5 | 0,5 | Por debajo: el script de 16 verificaciones quedó automatizado y reproducible. La corrida de CodeScene sobre el código nuevo queda pendiente en el tablero del equipo y no bloquea la conclusión |
+| T3. Instrumentación (script de paridad, corridas, evidencia) | 5 | 0,5 | Por debajo: el script de 16 verificaciones quedó automatizado y reproducible, y se complementó con la evidencia de mantenibilidad de la sección 5.1.1 |
 | **Total** | **26** | **2,0** | |
 
 El esfuerzo real quedó muy por debajo de la estimación (unos 8 minutos por cada punto estimado) por tres razones: la reutilización total de los controllers y modelos del legado redujo cada requisito a declarar contratos; el apoyo de IAG aceleró las tareas mecánicas (escritura de código repetitivo, scripts de verificación y depuración guiada); y el alcance acordado fue el camino feliz. La estimación de 8 puntos de la fachada asumía que la incertidumbre del contexto Flask podía consumir mucho tiempo de depuración, pero la solución estándar funcionó a la primera. Con todo, la relación entre tareas se mantuvo: la fachada y la instrumentación fueron efectivamente las tareas más largas, que es lo que los puntos de historia relativos pretenden capturar.
