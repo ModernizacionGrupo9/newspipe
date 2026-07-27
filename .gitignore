@@ -15,6 +15,7 @@ eproject.cfg
 
 # Virtualenv
 venv
+.venv
 build/
 dist/
 *.egg

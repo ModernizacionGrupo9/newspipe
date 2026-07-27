@@ -12,7 +12,7 @@ import uuid
 
 import httpx
 
-LEGACY = "http://localhost:5000"
+LEGACY = "http://localhost:5050"
 FACADE = "http://localhost:8000"
 ADMIN = ("admin", "admin123")
 APIUSER = ("apiuser", "api123")

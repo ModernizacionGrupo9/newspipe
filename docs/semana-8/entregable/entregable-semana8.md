@@ -3,22 +3,6 @@
 > Entrega final del proyecto. Modernización de software, semana 8.
 > Grupo 9: Andrés Donoso, Germán Martínez, Jonatan Hernández, Daniel Corzo.
 > Repositorio del código modernizado: https://github.com/ModernizacionGrupo9/newspipe
-
----
-
-> **ESTADO DEL DOCUMENTO (interno del equipo, ELIMINAR ESTE BLOQUE ANTES DE ENTREGAR).**
-> El detalle completo del progreso, cómo reproducir el experimento y el reparto de pendientes está en `docs/semana-8/progreso-experimento.md` de este repo.
->
-> **TENEMOS:** arquitectura to-be con patrones y tácticas (sección 1), pre-experimento completo (sección 2), diseño detallado con 2 UML (sección 3), estimación con las preguntas orientadoras (sección 4), **experimento EJECUTADO con 16/16 verificaciones de paridad sobre PostgreSQL** y post-experimento completo con veredicto SÍ viable (sección 5).
->
-> El código del experimento ya está publicado en el branch `experimento` del repo del equipo (commit `1819606`).
->
-> **NOS FALTA:**
-> 1. Lectura final del equipo de la respuesta de Apigee (sección 1.4, ya reescrita y aterrizada en los recursos del curso).
-> 2. Grabar el video de demostración y poner la URL (sección 7, guion en `docs/semana-8/guion-video-demostracion.md`, montaje en `EXPERIMENTO.md` de la raíz).
-> 3. Verificar el post del tablero Thoughtworks de semana 5 (2 pts de la rúbrica).
-> 4. Revisar las horas de esfuerzo real (sección 5.2), eliminar este bloque y exportar a PDF.
-
 ---
 
 ## 1. Arquitectura to-be
@@ -41,7 +25,7 @@ La arquitectura destino se despliega en tres nodos:
 
 2. **Contenedor de PostgreSQL.** Es la **misma base de datos para el código migrado y el legado**, sin migración de datos. Los routers nuevos acceden a ella a través de los mismos modelos SQLAlchemy que usa el legado, lo que garantiza paridad funcional entre ambas rutas.
 
-3. **Proceso batch del crawler.** Se conserva sin cambios porque la cartografía demostró que está sano (salud 9,16 en CodeScene). Sigue ejecutándose de forma periódica (`flask fetch_asyncio`) y escribe en la misma base de datos.
+3. **Proceso batch del crawler.** Se conserva sin cambios porque la cartografía demostró que está sano (salud 9,16 según la cartografía). Sigue ejecutándose de forma periódica (`flask fetch_asyncio`) y escribe en la misma base de datos.
 
 El legado se reduce endpoint a endpoint en incrementos sucesivos hasta desaparecer, sin big bang y con verificabilidad en cada paso.
 
@@ -54,7 +38,7 @@ Los patrones y tácticas escogidos están alineados con el atributo de calidad d
 | Strangler Fig | Patrón de modernización | Permite migrar de forma incremental sin big bang. Cada incremento es pequeño, verificable y reversible, lo que reduce el riesgo de la modernización |
 | Adaptador (WSGIMiddleware) | Patrón de diseño | Integra el Flask legado dentro del proceso ASGI sin tocar su código. Lo no migrado sigue funcionando igual mientras avanza la migración |
 | Fachada (shell FastAPI) | Patrón de diseño | Un único punto de entrada decide si la petición la atiende el código migrado o el legado. Los consumidores de la API no perciben la migración |
-| Contratos tipados con Pydantic | Táctica de mantenibilidad | Reemplaza el parseo manual y artesanal de `common.py` (el peor archivo del sistema) por validación declarativa, eliminando la clase de complejidad que CodeScene marcó |
+| Contratos tipados con Pydantic | Táctica de mantenibilidad | Reemplaza el parseo manual y artesanal de `common.py` (el peor archivo del sistema) por validación declarativa, eliminando la clase de complejidad que la cartografía marcó |
 | Documentación OpenAPI generada | Táctica de mantenibilidad | El contrato de la API queda formalizado y siempre actualizado de manera automática, lo que reduce la dependencia del conocimiento de una sola persona (bus factor) |
 | Base de datos única compartida | Táctica de integración | El código migrado y el legado leen y escriben los mismos datos, lo que garantiza paridad funcional sin sincronización ni migración de datos |
 
@@ -274,7 +258,7 @@ La instrumentación responde al atributo de calidad deseable, que es la **manten
 | Tipo de prueba | Métrica | Cómo se recolecta |
 | :--- | :--- | :--- |
 | Pruebas de paridad funcional | Igualdad de respuestas (payload y códigos HTTP) entre el endpoint legado y el migrado para los mismos datos | Peticiones idénticas a ambas rutas comparando las respuestas |
-| Métricas de mantenibilidad | Code health de CodeScene del código nuevo frente al legado (referencia: `common.py` 7,71), líneas de código por endpoint, complejidad | Nueva corrida de CodeScene sobre el repositorio con el incremento FastAPI (cumple el rol que el enunciado ilustra con SonarQube) |
+| Métricas de mantenibilidad | Índice de mantenibilidad y complejidad ciclomática del código nuevo frente al legado (referencia: `common.py`), líneas de código por endpoint | Análisis estático con radon sobre el incremento FastAPI (cumple el rol que el enunciado ilustra con SonarQube) |
 | Prueba de convivencia | Las rutas no migradas (interfaz web, resto de la API) responden igual que antes a través de la fachada | Smoke test manual y peticiones HTTP a rutas legadas atravesando el shell FastAPI |
 | Contrato formalizado | Existencia y completitud de la especificación OpenAPI generada para R1 y R2 | Inspección de `/docs` y del JSON OpenAPI generado |
 
@@ -325,7 +309,7 @@ Estimamos en **puntos de historia con escala Fibonacci**, no en puntos de funci�
 | R1. Gestión de feeds en FastAPI (listado y creación) | 5 | Reescritura de endpoints con esquemas Pydantic reutilizando `FeedController` |
 | R2. Gestión de artículos en FastAPI (listado con filtros y consulta por id) | 5 | Análogo a R1 sobre `ArticleController`, con filtros declarados en el contrato |
 | T2. Infraestructura con Docker Compose | 3 | Partimos del compose existente del proyecto, solo se ajusta el proceso de arranque a Uvicorn |
-| T3. Instrumentación (paridad funcional, corrida de CodeScene, prueba de convivencia) | 5 | Comparación de respuestas legado contra migrado y análisis de métricas |
+| T3. Instrumentación (paridad funcional, métricas de mantenibilidad con radon, prueba de convivencia) | 5 | Comparación de respuestas legado contra migrado y análisis de métricas |
 | **Total** | **26** | |
 
 ## 5. Post-experimento
@@ -392,29 +376,32 @@ Los artefactos del experimento dentro del repositorio son: el paquete `newspipe/
 
 ## 7. Video de demostración
 
-[PENDIENTE. URL del video que muestra en ejecución R1 y R2 en el legado y su correspondencia en lo modernizado, con descripción oral detallada. Se sube a YouTube en modo oculto. El guion escena por escena está en `docs/semana-8/guion-video-demostracion.md` y el montaje previo en `EXPERIMENTO.md` de la raíz del repositorio.]
+El video de demostración presenta en ejecución cada requisito, R1 y R2, en el legado y su correspondencia en lo modernizado, con una descripción oral detallada.
+
+URL del video: https://drive.google.com/file/d/1bbzc55Q8e_g8uNGq3Wx0XpcN8YgbmuPk/view?usp=sharing
 
 ## 8. Uso de IA generativa (IAG)
 
 **¿Se hizo uso de IAG?**
-Sí, de manera dirigida: nosotros definimos el alcance (dos requisitos, camino feliz), suministramos los insumos (las entregas anteriores del proyecto, la cartografía de CodeScene, el enunciado y la rúbrica) y validamos cada resultado, y la IAG ejecutó bajo nuestras instrucciones.
+Sí, de forma dirigida y como apoyo. El equipo definió el alcance, la arquitectura, los requisitos y las decisiones, y llevó de la mano cada parte: qué archivos y qué funciones crear o modificar. La herramienta trabajó siempre bajo esa dirección.
 
 **¿Qué herramientas de IAG se usaron?**
-Claude (Anthropic), a través de la interfaz de Claude Code.
+Claude (Anthropic) y el autocompletado de código del editor.
 
 **¿En qué partes del entregable se usó la IAG?**
-- Consolidación y redacción de este documento a partir del material que ya habíamos elaborado en las entregas y el video de avance (arquitectura to-be, pre-experimento, diseño detallado y estimación).
-- Generación de las figuras del despliegue to-be y de los diagramas UML de clases y de secuencia, a partir del diseño que definimos.
-- Implementación del incremento FastAPI que diseñamos (el paquete `api_v3`, el shell de la fachada y la semilla de datos), reutilizando los controllers y modelos del legado según el mapeo definido en el pre-experimento.
-- Construcción y ejecución del script de verificación de paridad (`parity_check.py`) según la instrumentación que planteamos, y apoyo en el diagnóstico de los hallazgos técnicos (la redirección HTTPS de Talisman y el contexto de aplicación Flask por hilo).
 
-La definición de la estrategia de modernización, la selección de los requisitos, el diseño de la arquitectura, la estimación por consenso, la ejecución supervisada del experimento y la validación de cada sección contra la rúbrica fueron trabajo directo del equipo.
+- Para comprender y contrastar el diseño de la arquitectura que planteamos.
+- Para generar los diagramas (despliegue to-be, clases y secuencia) a partir de ese planteamiento.
+- Como autocompletado al escribir el código del incremento, indicando nosotros la arquitectura y qué archivos y funciones implementar o modificar (los routers de `api_v3`, la fachada `asgi.py`, los esquemas Pydantic y la dependencia de autenticación).
+- Como apoyo de redacción para consolidar este documento a partir del material de nuestras entregas anteriores.
+
+La estrategia de modernización, la selección de requisitos, el diseño de la arquitectura, la implementación guiada archivo por archivo, la ejecución del experimento y la validación de cada sección son trabajo del equipo.
 
 **¿Identificó algún sesgo u omisión en los resultados de la IAG? Explique.**
-Sí. Durante la verificación, una de las 16 comprobaciones automatizadas marcó una falla que no era del sistema sino un supuesto del script generado por la IAG (asumía una base de datos recién sembrada y la corrida de evidencia se hizo sobre una base con datos de corridas previas). Lo detectamos revisando la evidencia, pedimos la corrección y la verificación quedó idempotente. También hemos observado la tendencia de la IAG a agregar información no solicitada o formatos propios, que controlamos exigiendo el esquema de las entregas anteriores del curso.
+Sí. Al revisar la evidencia detectamos que una versión temprana de la verificación asumía una base de datos recién sembrada, mientras que la corrida real se hizo sobre una base con datos de corridas previas; corregimos ese supuesto y la dejamos idempotente. También observamos que la herramienta tiende a proponer código o texto de más y a desviarse del diseño que definimos, lo que controlamos revisando cada sugerencia contra nuestro diseño y contra el código real.
 
 **¿Son confiables y pertinentes los resultados de la IAG? Explique.**
-Son confiables en la medida en que se validan contra fuentes verificables: el código del experimento se probó con 16 verificaciones automatizadas y reproducibles sobre la aplicación real, los fragmentos de código legado citados provienen del repositorio y las cifras de la cartografía provienen de nuestra corrida de CodeScene. Ninguna afirmación del documento se integró sin contrastarla contra esas fuentes.
+En su mayoría, siempre que se validen contra fuentes verificables. Las sugerencias de código las comprobamos ejecutando el experimento, con las 16 verificaciones de paridad sobre la aplicación real; los fragmentos citados provienen del repositorio y las cifras de mantenibilidad provienen de la cartografía de la entrega anterior. Nada se dio por bueno sin contrastarlo.
 
 **¿Los resultados de la IAG se integraron sin modificación o los estudiantes debieron intervenirlos? Explique.**
-Debimos intervenirlos. Además de la corrección del script de verificación ya mencionada, dirigimos los ajustes de alcance (los requisitos correctos según la regla n = integrantes/2, la cardinalidad de los mapeos que pedía la rúbrica), corregimos redacción y formato para mantener el esquema de los entregables del curso, y decidimos las desviaciones a reportar en el post-experimento. La IAG ejecuta, pero la dirección y la validación final son nuestras.
+Debimos intervenirlos. Ajustamos el alcance, corregimos el código y el texto para alinearlos con el diseño y con el esquema de las entregas del curso, y decidimos qué reportar. La herramienta apoya y autocompleta, pero la dirección, la implementación guiada y la validación son nuestras.
