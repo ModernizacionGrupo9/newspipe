@@ -3,22 +3,6 @@
 > Entrega final del proyecto. Modernización de software, semana 8.
 > Grupo 9: Andrés Donoso, Germán Martínez, Jonatan Hernández, Daniel Corzo.
 > Repositorio del código modernizado: https://github.com/ModernizacionGrupo9/newspipe
-
----
-
-> **ESTADO DEL DOCUMENTO (interno del equipo, ELIMINAR ESTE BLOQUE ANTES DE ENTREGAR).**
-> El detalle completo del progreso, cómo reproducir el experimento y el reparto de pendientes está en `docs/semana-8/progreso-experimento.md` de este repo.
->
-> **TENEMOS:** arquitectura to-be con patrones y tácticas (sección 1), pre-experimento completo (sección 2), diseño detallado con 2 UML (sección 3), estimación con las preguntas orientadoras (sección 4), **experimento EJECUTADO con 16/16 verificaciones de paridad sobre PostgreSQL** y post-experimento completo con veredicto SÍ viable (sección 5).
->
-> El código del experimento ya está publicado en el branch `experimento` del repo del equipo (commit `1819606`).
->
-> **NOS FALTA:**
-> 1. Lectura final del equipo de la respuesta de Apigee (sección 1.4, ya reescrita y aterrizada en los recursos del curso).
-> 2. Grabar el video de demostración y poner la URL (sección 7, guion en `docs/semana-8/guion-video-demostracion.md`, montaje en `EXPERIMENTO.md` de la raíz).
-> 3. Verificar el post del tablero Thoughtworks de semana 5 (2 pts de la rúbrica).
-> 4. Revisar las horas de esfuerzo real (sección 5.2), eliminar este bloque y exportar a PDF.
-
 ---
 
 ## 1. Arquitectura to-be
